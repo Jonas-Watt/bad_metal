@@ -5,7 +5,7 @@ using LaTeXStrings
 using Elliptic
 using StaticArrays
 using AutoBZ
-include(joinpath(@__DIR__, "checks", "triangular_analytic.jl")) # dos_ana, Φ_pp_qq (checked against MATLAB)
+include(joinpath(@__DIR__, "src", "triangular_analytic.jl")) # dos_ana, Φ_pp_qq (checked against MATLAB)
 
 function test_dos_trans()
     t = 1.0 # hopping amplitude

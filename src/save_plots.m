@@ -3,7 +3,7 @@ function save_plots(figs,names,lattice,tp,T,U)
 %
 % save_plots (figs,names,lattice,tp,T,U)
 %
-% Saves figures as PDF to plots/ next to this file, as
+% Saves figures as PDF to plots/ in the repository root, as
 % plots/<lattice>_tp<tp>_U<U>_T<T>_<name>.pdf. Each parameter is written as
 % its single value or as min-max over the plotted files.
 %
@@ -18,7 +18,7 @@ tag = strjoin(unique(lattice),'-');
 if any(~isnan(tp)), tag = [tag,'_tp',rng(tp(~isnan(tp)))]; end
 tag = [tag,'_U',rng(U),'_T',rng(T)];
 
-pdir = fullfile(fileparts(mfilename('fullpath')),'plots');
+pdir = fullfile(fileparts(fileparts(mfilename('fullpath'))),'plots'); % repo root
 if ~isfolder(pdir), mkdir(pdir); end
 ws = warning('off','MATLAB:print:ContentTypeImageSuggested'); % keep line plots vector
 c = onCleanup(@() warning(ws));

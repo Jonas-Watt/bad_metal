@@ -8,7 +8,7 @@
 % energies, where the transport closed form loses precision.
 
 here = fileparts(mfilename('fullpath'));
-addpath(fileparts(here));                     % triangular_dos.m, triangular_transport.m
+addpath(fullfile(fileparts(here),'src'));     % triangular_dos.m, triangular_transport.m
 
 fid = fopen(fullfile(here,'matlab_reference.csv'),'w');
 fprintf(fid,'t,tp,w,rho,Phi_xx,Phi_yy\n');

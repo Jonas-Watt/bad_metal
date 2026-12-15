@@ -1,7 +1,7 @@
 function plot_bad_metal_dmft(results_path,varargin)
 % < Description >
 %
-% plot_bad_metal_dmft (results_path [, 'noshow'])
+% plot_bad_metal_dmft (results_path [, 'save'] [, 'noshow'])
 %
 % Plots results of bad_metal_dmft (energies in units of t); a cell array of
 % files is overlaid.
@@ -10,13 +10,13 @@ function plot_bad_metal_dmft(results_path,varargin)
 %   2. -Im Sigma(w) and Re Sigma(w) - mu + mu0 (= 0 at w = 0 for a Fermi liquid)
 %   3. convergence of mu and n per DMFT iteration
 %   4. hybridization RhoV2 for all DMFT iterations (one figure per file)
-% All figures are saved as PDF to plots/ (see save_plots).
 %
 % < Input >
 % results_path : [char or cell array of char] result .mat file(s)
 %
 % < Option >
-% 'noshow' : figures are not shown, only saved (and closed)
+% 'save'   : save all figures as PDF to plots/ (see save_plots); default off
+% 'noshow' : figures are not shown (closed at the end)
 
 if ~iscell(results_path), results_path = {results_path}; end
 nf = numel(results_path);
@@ -107,7 +107,9 @@ for k = 1:nf
     legend(arrayfun(@(n) sprintf('iteration %d',n),1:size(R{k}.RhoV2_arr,2),'UniformOutput',false),ltx{:});
 end
 
-save_plots(figs,names,cellfun(@(r) r.lattice,R,'UniformOutput',false), ...
-           cellfun(@(r) r.tp,R),cellfun(@(r) r.T,R),cellfun(@(r) r.U,R));
+if any(strcmp(varargin,'save'))
+    save_plots(figs,names,cellfun(@(r) r.lattice,R,'UniformOutput',false), ...
+               cellfun(@(r) r.tp,R),cellfun(@(r) r.T,R),cellfun(@(r) r.U,R));
+end
 if noshow, close(figs); end
 end

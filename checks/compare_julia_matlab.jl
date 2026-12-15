@@ -5,7 +5,7 @@
 # 2. in Julia:   julia --project=. checks/compare_julia_matlab.jl
 
 using Test
-include(joinpath(@__DIR__, "triangular_analytic.jl"))
+include(joinpath(@__DIR__, "..", "src", "triangular_analytic.jl"))
 
 ref = joinpath(@__DIR__, "matlab_reference.csv")
 isfile(ref) || error("$ref not found; run checks/matlab_reference.m in MATLAB first")

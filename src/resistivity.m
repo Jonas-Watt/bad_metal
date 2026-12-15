@@ -1,7 +1,7 @@
 function [rho,T] = resistivity(results_path,varargin)
 % < Description >
 %
-% [rho,T] = resistivity (results_path [, 'noshow'])
+% [rho,T] = resistivity (results_path [, 'save'] [, 'noshow'])
 %
 % DC resistivity from bad_metal_dmft results (Kubo formula, no vertex
 % corrections, local self-energy):
@@ -14,13 +14,14 @@ function [rho,T] = resistivity(results_path,varargin)
 % Energies in units of t. rho is returned in units of rho_MIR = D/Phibar(mu0),
 % D = half-bandwidth (Bethe 2t, triangular 4t), Phibar = (Phi_b+Phi_c)/2
 % (Bethe: 2t/Phi0 as in the paper), so rho_b/rho_c keeps the anisotropy.
-% Without output arguments, rho(T) is plotted and saved to plots/ (see save_plots).
+% Without output arguments, rho(T) is plotted.
 %
 % < Input >
 % results_path : [char or cell array of char] result .mat file(s), e.g. a T series
 %
 % < Option >
-% 'noshow' : the plot is not shown, only saved (and closed)
+% 'save'   : save the plot as PDF to plots/ (see save_plots); default off
+% 'noshow' : the plot is not shown (closed at the end)
 %
 % < Output >
 % rho : [nfile x 2] rho/rho_MIR, columns b and c (equal for Bethe)
@@ -88,7 +89,7 @@ if nargout == 0
     %xlim([4e-3, inf])
     xlabel('$T/t$','Interpreter','latex'); ylabel('$\rho/\rho_\mathrm{MIR}$','Interpreter','latex');
     title('DC resistivity','Interpreter','latex');
-    save_plots(fig,{'resistivity'},lat,tps,T,U);
+    if any(strcmp(varargin,'save')), save_plots(fig,{'resistivity'},lat,tps,T,U); end
     if noshow, close(fig); end
 end
 end

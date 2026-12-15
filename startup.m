@@ -14,6 +14,7 @@ cd(MUNRG_SCRIPT_DIR);
 
 % 3. Add the full shared project tree
 addpath(genpath(SHARED_PROJECT));
+addpath(genpath('src'));
 
 % 4. Add your own directory
 addpath(pwd);   % or addpath(fileparts(mfilename('fullpath')))

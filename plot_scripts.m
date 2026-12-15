@@ -111,10 +111,14 @@ plot_bad_metal_dmft({T001, T008, T020, T120, T180, T240, T300})
 
 %% T sweep for U=10.5t, t'=0.8t, TOO FAR!
 
+T001 = [scratch '/bad_metal_dmft_2026-12-15_09-37-32/result_Triangular_tp0.8_T0.001_U10.5_Lambda2_nz4_Nkeep2000.mat'];
+T008 = [scratch '/bad_metal_dmft_2026-12-15_09-38-05/result_Triangular_tp0.8_T0.008_U10.5_Lambda2_nz4_Nkeep2000.mat'];
+T080 = [scratch '/bad_metal_dmft_2026-12-15_09-44-53/result_Triangular_tp0.8_T0.08_U10.5_Lambda2_nz4_Nkeep2000.mat'];
+T120 = [scratch ''];
 T180 = [scratch '/bad_metal_dmft_2026-12-13_18-49-48/result_Triangular_tp0.8_T0.18_U10.5_Lambda2_nz4_Nkeep2000.mat'];
 T240 = [scratch '/bad_metal_dmft_2026-12-13_18-58-51/result_Triangular_tp0.8_T0.24_U10.5_Lambda2_nz4_Nkeep2000.mat'];
 
-plot_bad_metal_dmft({T180, T240})
+plot_bad_metal_dmft({T001, T008, T080, T180, T240})
 
 %% T sweep for U=10.3t, t'=0.83t
 % bad_metal_dmft(0.001,10.3,2,4,2000,'Triangular',0.83)
