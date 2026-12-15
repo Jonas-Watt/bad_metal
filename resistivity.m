@@ -14,7 +14,7 @@ function [rho,T] = resistivity(results_path)
 % Energies in units of t. rho is returned in units of rho_MIR = D/Phibar(mu0),
 % D = half-bandwidth (Bethe 2t, triangular 4t), Phibar = (Phi_b+Phi_c)/2
 % (Bethe: 2t/Phi0 as in the paper), so rho_b/rho_c keeps the anisotropy.
-% Without output arguments, rho(T) is plotted.
+% Without output arguments, rho(T) is plotted and saved to plots/ (see save_plots).
 %
 % < Input >
 % results_path : [char or cell array of char] result .mat file(s), e.g. a T series
@@ -25,15 +25,15 @@ function [rho,T] = resistivity(results_path)
 
 if ~iscell(results_path), results_path = {results_path}; end
 nf = numel(results_path);
-rho = zeros(nf,2); T = zeros(nf,1);
+rho = zeros(nf,2); T = zeros(nf,1); U = T; tps = nan(nf,1); lat = cell(nf,1);
 
 for k = 1:nf
-    R = load(results_path{k},'ocont','SE','mu','mu0','T','D','lattice','tp');
-    T(k) = R.T;
+    R = load(results_path{k},'ocont','SE','mu','mu0','T','U','D','lattice','tp');
+    T(k) = R.T; U(k) = R.U; lat{k} = R.lattice;
 
     % transport functions Phi{1} (b), Phi{2} (c) and band edges
     if strcmp(R.lattice,'Triangular')
-        tp = R.tp;                                     % t = 1, tp > 0
+        tp = R.tp; tps(k) = tp;                        % t = 1, tp > 0
         if tp < 1/2, bnds = [-4-2*tp, 4-2*tp]; else, bnds = [-4-2*tp, 2*tp+1/tp]; end
         e = linspace(bnds(1),bnds(2),4001); e = e(2:end-1);
         vh = 2*tp; if tp > 1/2, vh(end+1) = 4-2*tp; end % van Hove energies
@@ -71,7 +71,7 @@ end
 
 if nargout == 0
     [T,i] = sort(T); rho = rho(i,:);
-    figure; plot(T,rho(:,1),'o-'); hold on; lab = {'$\rho_{b}$'};
+    fig = figure; plot(T,rho(:,1),'o-'); hold on; lab = {'$\rho_{b}$'};
     if any(rho(:,2) ~= rho(:,1)), plot(T,rho(:,2),'s-'); lab{end+1} = '$\rho_{c}$'; end
     rT2 = rho(1,2)*(T/T(1)).^2;                       % T^2 through the lowest-T point of rho(:,2)
     %[rmax,imax] = max(rho(:,2)./rT2);
@@ -84,5 +84,6 @@ if nargout == 0
     %xlim([4e-3, inf])
     xlabel('$T/t$','Interpreter','latex'); ylabel('$\rho/\rho_\mathrm{MIR}$','Interpreter','latex');
     title('DC resistivity','Interpreter','latex');
+    save_plots(fig,{'resistivity'},lat,tps,T,U);
 end
 end

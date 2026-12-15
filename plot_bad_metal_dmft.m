@@ -10,6 +10,7 @@ function plot_bad_metal_dmft(results_path)
 %   2. -Im Sigma(w) and Re Sigma(w) - mu + mu0 (= 0 at w = 0 for a Fermi liquid)
 %   3. convergence of mu and n per DMFT iteration
 %   4. hybridization RhoV2 for all DMFT iterations (one figure per file)
+% All figures are saved as PDF to plots/ (see save_plots).
 %
 % < Input >
 % results_path : [char or cell array of char] result .mat file(s)
@@ -26,7 +27,7 @@ for k = 1:nf
         R{k}.rho0 = triangular_dos(m0,1,R{k}.tp);
         lab{k} = sprintf('Triangular $t''=%g\\,t$, ',R{k}.tp);
     else
-        R{k}.rho0 = 2/(pi*R{k}.D);
+        R{k}.rho0 = 2/(pi*R{k}.D); R{k}.tp = NaN;
         lab{k} = 'Bethe, ';
     end
     lab{k} = [lab{k},sprintf('$U=%g\\,t$, $T=%g\\,t$',R{k}.U,R{k}.T)];
@@ -36,7 +37,7 @@ ltx = {'Interpreter','latex'};
 
 % 1. spectral function
 Tmin = min(cellfun(@(r) r.T, R));
-figure; hold on;
+figs = figure; hold on;
 for k = 1:nf
     h = plot(R{k}.ocont,R{k}.A/R{k}.rho0);
     if strcmp(R{k}.lattice,'Triangular') && isfield(R{k},'Zs')
@@ -54,7 +55,7 @@ xlabel('$\omega/t$',ltx{:}); ylabel('$A(\omega)/\rho_0(\mu_0)$',ltx{:});
 title({'Spectral function' 'dashed: van Hove peaks at $Z_{T_\mathrm{min}}\,[2t''-\mu+\mathrm{Re}\,\Sigma(0)]$ and $Z_{T_\mathrm{min}}\,[4t-2t''-\mu+\mathrm{Re}\,\Sigma(0)]$ for $t''>t/2$'},ltx{:}); legend(lab,ltx{:});
 
 % 2. self-energy
-figure;
+figs(2) = figure;
 subplot(2,1,1); hold on;
 for k = 1:nf, plot(R{k}.ocont,-imag(R{k}.SE)); end
 xlim(wl); ylabel('$-\mathrm{Im}\,\Sigma(\omega)/t$',ltx{:});
@@ -69,7 +70,7 @@ xlabel('$\omega/t$',ltx{:}); ylabel('$\mathrm{Re}\,\Sigma(\omega)/t$',ltx{:});
 title('dashed: $\mu-\mu_0$',ltx{:});
 
 % 3. convergence
-figure;
+figs(3) = figure;
 subplot(3,1,1); hold on;
 for k = 1:nf, plot(R{k}.mus,'o-'); end
 ylabel('$\mu/t$',ltx{:}); title('DMFT convergence',ltx{:}); legend(lab,ltx{:});
@@ -90,8 +91,9 @@ xlabel('$\epsilon/t$',ltx{:}); ylabel('$\rho_0(\epsilon)\,t$',ltx{:});
 title('Non-interacting DoS: $\mu_0$ (dashed), $\mu-\mathrm{Re}\,\Sigma(0)$ (dotted)',ltx{:});
 
 % 4. hybridization for all iterations
+names = {'spectral','selfenergy','convergence'};
 for k = 1:nf
-    figure;
+    figs(end+1) = figure; names{end+1} = sprintf('hyb_U%g_T%g',R{k}.U,R{k}.T);
     h = plot(R{k}.ocont,R{k}.RhoV2_arr);
     set(h,{'Color'},num2cell(sky(numel(h)),2)); % dark blue (first) -> yellow (last)
     xlim(wl);
@@ -100,4 +102,6 @@ for k = 1:nf
     legend(arrayfun(@(n) sprintf('iteration %d',n),1:size(R{k}.RhoV2_arr,2),'UniformOutput',false),ltx{:});
 end
 
+save_plots(figs,names,cellfun(@(r) r.lattice,R,'UniformOutput',false), ...
+           cellfun(@(r) r.tp,R),cellfun(@(r) r.T,R),cellfun(@(r) r.U,R));
 end
