@@ -1,7 +1,7 @@
-function plot_bad_metal_dmft(results_path)
+function plot_bad_metal_dmft(results_path,varargin)
 % < Description >
 %
-% plot_bad_metal_dmft (results_path)
+% plot_bad_metal_dmft (results_path [, 'noshow'])
 %
 % Plots results of bad_metal_dmft (energies in units of t); a cell array of
 % files is overlaid.
@@ -14,6 +14,9 @@ function plot_bad_metal_dmft(results_path)
 %
 % < Input >
 % results_path : [char or cell array of char] result .mat file(s)
+%
+% < Option >
+% 'noshow' : figures are not shown, only saved (and closed)
 
 if ~iscell(results_path), results_path = {results_path}; end
 nf = numel(results_path);
@@ -34,10 +37,12 @@ for k = 1:nf
 end
 wl = max(cellfun(@(r) r.D + r.U/2, R))*[-1 1]; % band plus Hubbard bands
 ltx = {'Interpreter','latex'};
+noshow = any(strcmp(varargin,'noshow'));
+vis = {'Visible',~noshow};
 
 % 1. spectral function
 Tmin = min(cellfun(@(r) r.T, R));
-figs = figure; hold on;
+figs = figure(vis{:}); hold on;
 for k = 1:nf
     h = plot(R{k}.ocont,R{k}.A/R{k}.rho0);
     if strcmp(R{k}.lattice,'Triangular') && isfield(R{k},'Zs')
@@ -55,7 +60,7 @@ xlabel('$\omega/t$',ltx{:}); ylabel('$A(\omega)/\rho_0(\mu_0)$',ltx{:});
 title({'Spectral function' 'dashed: van Hove peaks at $Z_{T_\mathrm{min}}\,[2t''-\mu+\mathrm{Re}\,\Sigma(0)]$ and $Z_{T_\mathrm{min}}\,[4t-2t''-\mu+\mathrm{Re}\,\Sigma(0)]$ for $t''>t/2$'},ltx{:}); legend(lab,ltx{:});
 
 % 2. self-energy
-figs(2) = figure;
+figs(2) = figure(vis{:});
 subplot(2,1,1); hold on;
 for k = 1:nf, plot(R{k}.ocont,-imag(R{k}.SE)); end
 xlim(wl); ylabel('$-\mathrm{Im}\,\Sigma(\omega)/t$',ltx{:});
@@ -70,7 +75,7 @@ xlabel('$\omega/t$',ltx{:}); ylabel('$\mathrm{Re}\,\Sigma(\omega)/t$',ltx{:});
 title('dashed: $\mu-\mu_0$',ltx{:});
 
 % 3. convergence
-figs(3) = figure;
+figs(3) = figure(vis{:});
 subplot(3,1,1); hold on;
 for k = 1:nf, plot(R{k}.mus,'o-'); end
 ylabel('$\mu/t$',ltx{:}); title('DMFT convergence',ltx{:}); legend(lab,ltx{:});
@@ -93,7 +98,7 @@ title('Non-interacting DoS: $\mu_0$ (dashed), $\mu-\mathrm{Re}\,\Sigma(0)$ (dott
 % 4. hybridization for all iterations
 names = {'spectral','selfenergy','convergence'};
 for k = 1:nf
-    figs(end+1) = figure; names{end+1} = sprintf('hyb_U%g_T%g',R{k}.U,R{k}.T);
+    figs(end+1) = figure(vis{:}); names{end+1} = sprintf('hyb_U%g_T%g',R{k}.U,R{k}.T);
     h = plot(R{k}.ocont,R{k}.RhoV2_arr);
     set(h,{'Color'},num2cell(sky(numel(h)),2)); % dark blue (first) -> yellow (last)
     xlim(wl);
@@ -104,4 +109,5 @@ end
 
 save_plots(figs,names,cellfun(@(r) r.lattice,R,'UniformOutput',false), ...
            cellfun(@(r) r.tp,R),cellfun(@(r) r.T,R),cellfun(@(r) r.U,R));
+if noshow, close(figs); end
 end

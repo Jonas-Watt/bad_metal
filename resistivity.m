@@ -1,7 +1,7 @@
-function [rho,T] = resistivity(results_path)
+function [rho,T] = resistivity(results_path,varargin)
 % < Description >
 %
-% [rho,T] = resistivity (results_path)
+% [rho,T] = resistivity (results_path [, 'noshow'])
 %
 % DC resistivity from bad_metal_dmft results (Kubo formula, no vertex
 % corrections, local self-energy):
@@ -18,6 +18,9 @@ function [rho,T] = resistivity(results_path)
 %
 % < Input >
 % results_path : [char or cell array of char] result .mat file(s), e.g. a T series
+%
+% < Option >
+% 'noshow' : the plot is not shown, only saved (and closed)
 %
 % < Output >
 % rho : [nfile x 2] rho/rho_MIR, columns b and c (equal for Bethe)
@@ -71,7 +74,8 @@ end
 
 if nargout == 0
     [T,i] = sort(T); rho = rho(i,:);
-    fig = figure; plot(T,rho(:,1),'o-'); hold on; lab = {'$\rho_{b}$'};
+    noshow = any(strcmp(varargin,'noshow'));
+    fig = figure('Visible',~noshow); plot(T,rho(:,1),'o-'); hold on; lab = {'$\rho_{b}$'};
     if any(rho(:,2) ~= rho(:,1)), plot(T,rho(:,2),'s-'); lab{end+1} = '$\rho_{c}$'; end
     rT2 = rho(1,2)*(T/T(1)).^2;                       % T^2 through the lowest-T point of rho(:,2)
     %[rmax,imax] = max(rho(:,2)./rT2);
@@ -85,5 +89,6 @@ if nargout == 0
     xlabel('$T/t$','Interpreter','latex'); ylabel('$\rho/\rho_\mathrm{MIR}$','Interpreter','latex');
     title('DC resistivity','Interpreter','latex');
     save_plots(fig,{'resistivity'},lat,tps,T,U);
+    if noshow, close(fig); end
 end
 end
