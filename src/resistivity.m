@@ -76,19 +76,29 @@ end
 if nargout == 0
     [T,i] = sort(T); rho = rho(i,:);
     noshow = any(strcmp(varargin,'noshow'));
-    fig = figure('Visible',~noshow); plot(T,rho(:,1),'o-'); hold on; lab = {'$\rho_{b}$'};
+    fig = figure('Visible',~noshow); hold on; lab = {};
+    %plot(T,rho(:,1),'o-'); hold on; lab = {'$\rho_{b}$'};
     if any(rho(:,2) ~= rho(:,1)), plot(T,rho(:,2),'s-'); lab{end+1} = '$\rho_{c}$'; end
     rT2 = rho(1,2)*(T/T(1)).^2;                       % T^2 through the lowest-T point of rho(:,2)
-    %[rmax,imax] = max(rho(:,2)./rT2);
-    [rmax,imax] = max(rho(:,2));
-    ratio_max = rmax/rT2(imax);
-    plot(T,rT2,'k--'); lab{end+1} = sprintf('$\\propto T^2$, $\\rho_{\\mathrm{max}}/\\rho_{\\mathrm{FL}}(T_{\\mathrm{max}}) = %.3g$ at $T=%g\\,t$',ratio_max,T(imax));
+    [qmax,iq] = max(rho(:,2)./rT2);                   % largest deviation from T^2
+    [~,imax] = max(rho(:,2));                         % T_max: maximum of rho
+    plot(T,rT2,'k--'); lab{end+1} = '$\rho_\mathrm{FL}\propto T^2$';
+    plot(T(iq)*[1 1],[rT2(iq) rho(iq,2)],'k:','LineWidth',1.5);          % max_T rho/rho_FL
+    lab{end+1} = '$\max_T\,\rho/\rho_\mathrm{FL}$';
+    plot(T(imax)*[1 1],[rT2(imax) rho(imax,2)],'k-.','LineWidth',1.5);    % rho/rho_FL at T_max
+    lab{end+1} = '$\rho(T_\mathrm{max})/\rho_\mathrm{FL}(T_\mathrm{max})$';
     legend(lab,'Interpreter','latex');
     xscale('log')
     yscale('log')
     %xlim([4e-3, inf])
     xlabel('$T/t$','Interpreter','latex'); ylabel('$\rho/\rho_\mathrm{MIR}$','Interpreter','latex');
-    title('DC resistivity','Interpreter','latex');
+    par = strjoin(unique(lat),', ');                  % lattice, t', U of the plotted files
+    if any(~isnan(tps)), par = [par, sprintf(', $t''=%s\\,t$', strjoin(compose('%g',unique(tps(~isnan(tps)))),', '))]; end
+    par = [par, sprintf(', $U=%s\\,t$', strjoin(compose('%g',unique(U)),', '))];
+    title({['DC resistivity: ',par], ...
+           sprintf('$\\log(\\max_T\\,\\rho/\\rho_\\mathrm{FL}) = %.3g$ at $T=%g\\,t$',log10(qmax),T(iq)), ...
+           sprintf('$\\log(\\rho(T_\\mathrm{max})/\\rho_\\mathrm{FL}(T_\\mathrm{max})) = %.3g$ at $T_\\mathrm{max}=%g\\,t$',log10(rho(imax,2)/rT2(imax)),T(imax))}, ...
+          'Interpreter','latex');
     if any(strcmp(varargin,'save')), save_plots(fig,{'resistivity'},lat,tps,T,U); end
     if noshow, close(fig); end
 end

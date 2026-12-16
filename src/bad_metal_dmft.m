@@ -18,7 +18,7 @@ function bad_metal_dmft(T,U,Lambda,nz,Nkeep,lattice,varargin)
 % tp : [float] t' > 0 of the triangular lattice (in units of t)
 %
 % < Option >
-% 'init',.. : [cell array, numel(T) x numel(U)] result .mat files of previous
+% 'init',.. : [cell array, numel(T) x numel(U); any vector if T or U is a scalar] result .mat files of previous
 %       runs; init{i,j} is used for (T(i),U(j)), [] means start from the
 %       non-interacting lattice. Its last input hybridization RhoV2in(:,end)
 %       (interpolated onto the current grid) and its mu are the starting
@@ -52,6 +52,9 @@ if strcmp(lattice,'Triangular') && ~(isscalar(tp) && tp > 0)
 end
 if isempty(init), init = cell(numel(T),numel(U));
 elseif ischar(init) || isstring(init), init = repmat({char(init)},numel(T),numel(U)); end
+if isvector(init) && numel(init) == numel(T)*numel(U) && (isscalar(T) || isscalar(U))
+    init = reshape(init,numel(T),numel(U));   % row or column, if T or U is a scalar
+end
 if ~isequal(size(init),[numel(T),numel(U)])
     error('ERR: ''init'' must be a cell array of size numel(T) x numel(U).');
 end
@@ -62,6 +65,7 @@ for i = 1:numel(T)
         dmft_run(T(i),U(j),Lambda,nz,Nkeep,lattice,tp,init{i,j},sim_path);
     end
 end
+if isfolder([sim_path,'NRG']), rmdir([sim_path,'NRG'],'s'); end % NRG data of the last run (kept if a run fails)
 
 end
 
@@ -73,7 +77,7 @@ latstr = lattice;
 if strcmp(lattice,'Triangular'), latstr = [lattice,'_tp',num2str(tp)]; end
 resfile = [sim_path,'result_',latstr,'_T',num2str(T),'_U',num2str(U),'_Lambda',num2str(Lambda), ...
            '_nz',num2str(nz),'_Nkeep',num2str(Nkeep),'.mat'];
-nrgdata = [sim_path,'NRG/NRG']; % shared by all runs (overwritten run by run)
+nrgdata = [sim_path,'NRG/NRG']; % shared by all runs (overwritten run by run), removed at the end
 
 %% Lattice: getLatt(ocont,Hloc,SE) -> [RhoV2,Delta,A,G]; mu0 = non-interacting half filling
 switch lattice
