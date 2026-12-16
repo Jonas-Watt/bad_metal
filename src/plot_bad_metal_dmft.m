@@ -22,7 +22,7 @@ if ~iscell(results_path), results_path = {results_path}; end
 nf = numel(results_path);
 R = cell(nf,1); lab = cell(nf,1);
 for k = 1:nf
-    vars = {'ocont','A','SE','mu','mu0','mus','nds','Zs','mueffs','RhoV2_arr','T','U','D','lattice','tp'};
+    vars = {'ocont','A','SE','mu','mu0','mus','nds','Zs','mueffs','RhoV2_arr','RhoV2_iter','T','U','D','lattice','tp'};
     w = whos('-file',results_path{k});
     R{k} = load(results_path{k},vars{ismember(vars,{w.name})}); % only what is in the file
     if strcmp(R{k}.lattice,'Triangular')
@@ -104,7 +104,9 @@ for k = 1:nf
     xlim(wl);
     xlabel('$\omega/t$',ltx{:}); ylabel('$\rho V^2/t$',ltx{:});
     title(['Hybridization: ',lab{k}],ltx{:});
-    legend(arrayfun(@(n) sprintf('iteration %d',n),1:size(R{k}.RhoV2_arr,2),'UniformOutput',false),ltx{:});
+    it = 1:size(R{k}.RhoV2_arr,2);
+    if isfield(R{k},'RhoV2_iter'), it = R{k}.RhoV2_iter; end % trimmed file (trim_results)
+    legend(arrayfun(@(n) sprintf('iteration %d',n),it,'UniformOutput',false),ltx{:});
 end
 
 if any(strcmp(varargin,'save'))

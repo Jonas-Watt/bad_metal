@@ -59,25 +59,28 @@ if ~isequal(size(init),[numel(T),numel(U)])
     error('ERR: ''init'' must be a cell array of size numel(T) x numel(U).');
 end
 
-sim_path = [getenv('SCRATCH_DIR'),'/bad_metal_dmft_',char(datetime('now','Format','yyyy-MM-dd_HH-mm-ss')),'/'];
+run_name = ['bad_metal_dmft_',char(datetime('now','Format','yyyy-MM-dd_HH-mm-ss'))];
+sim_path = [fileparts(fileparts(mfilename('fullpath'))),'/data/',run_name,'/']; % results: data/ in the repository
+nrg_path = [getenv('SCRATCH_DIR'),'/',run_name,'/'];                       % NRG data: scratch
+mkdir(sim_path);
 for i = 1:numel(T)
     for j = 1:numel(U)
-        dmft_run(T(i),U(j),Lambda,nz,Nkeep,lattice,tp,init{i,j},sim_path);
+        dmft_run(T(i),U(j),Lambda,nz,Nkeep,lattice,tp,init{i,j},sim_path,nrg_path);
     end
 end
-if isfolder([sim_path,'NRG']), rmdir([sim_path,'NRG'],'s'); end % NRG data of the last run (kept if a run fails)
+if isfolder(nrg_path), rmdir(nrg_path,'s'); end % NRG data of the last run (kept if a run fails)
 
 end
 
 % -------------------------------------------------------------------------
-function dmft_run(T,U,Lambda,nz,Nkeep,lattice,tp,init,sim_path)
+function dmft_run(T,U,Lambda,nz,Nkeep,lattice,tp,init,sim_path,nrg_path)
 % one DMFT loop for given T and U (in units of t); saves its workspace
 
 latstr = lattice;
 if strcmp(lattice,'Triangular'), latstr = [lattice,'_tp',num2str(tp)]; end
 resfile = [sim_path,'result_',latstr,'_T',num2str(T),'_U',num2str(U),'_Lambda',num2str(Lambda), ...
            '_nz',num2str(nz),'_Nkeep',num2str(Nkeep),'.mat'];
-nrgdata = [sim_path,'NRG/NRG']; % shared by all runs (overwritten run by run), removed at the end
+nrgdata = [nrg_path,'NRG/NRG']; % shared by all runs (overwritten run by run), removed at the end
 
 %% Lattice: getLatt(ocont,Hloc,SE) -> [RhoV2,Delta,A,G]; mu0 = non-interacting half filling
 switch lattice
@@ -109,6 +112,7 @@ else
     S = load(init,'RhoV2in','ocont','mu');
     RhoV2in = interp1(S.ocont(:),S.RhoV2in(:,end),ocont(:),'linear',0);
     mu = S.mu;
+    clear S % not saved with the results (RhoV2in(:,1) is the starting point)
     disptime(['Starting from ',init,' (mu = ',sprintf('%.6g',mu),')']);
 end
 RhoV2_arr = []; mus = []; nds = [];
