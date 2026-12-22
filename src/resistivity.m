@@ -1,7 +1,7 @@
-function [rho,T] = resistivity(results_path,varargin)
+function [file,rho,T] = resistivity(results_path,file)
 % < Description >
 %
-% [rho,T] = resistivity (results_path [, 'save'] [, 'noshow'])
+% [file,rho,T] = resistivity (results_path [, file])
 %
 % DC resistivity from bad_metal_dmft results (Kubo formula, no vertex
 % corrections, local self-energy):
@@ -14,16 +14,15 @@ function [rho,T] = resistivity(results_path,varargin)
 % Energies in units of t. rho is returned in units of rho_MIR = D/Phibar(mu0),
 % D = half-bandwidth (Bethe 2t, triangular 4t), Phibar = (Phi_b+Phi_c)/2
 % (Bethe: 2t/Phi0 as in the paper), so rho_b/rho_c keeps the anisotropy.
-% Without output arguments, rho(T) is plotted.
+% The result (sorted by T) is saved to file; plot it with plot_resistivity.
 %
 % < Input >
 % results_path : [char or cell array of char] result .mat file(s), e.g. a T series
-%
-% < Option >
-% 'save'   : save the plot as PDF to plots/ (see save_plots); default off
-% 'noshow' : the plot is not shown (closed at the end)
+% file : [char] where to save (default: data/resistivity/<lattice>_tp.._U.._T...mat
+%       in the repository, see results_tag)
 %
 % < Output >
+% file : [char] the saved file, with rho, T, U, tp, lattice, results_path
 % rho : [nfile x 2] rho/rho_MIR, columns b and c (equal for Bethe)
 % T : [nfile x 1] temperatures (in units of t)
 
@@ -73,33 +72,12 @@ for k = 1:nf
     end
 end
 
-if nargout == 0
-    [T,i] = sort(T); rho = rho(i,:);
-    noshow = any(strcmp(varargin,'noshow'));
-    fig = figure('Visible',~noshow); hold on; lab = {};
-    %plot(T,rho(:,1),'o-'); hold on; lab = {'$\rho_{b}$'};
-    if any(rho(:,2) ~= rho(:,1)), plot(T,rho(:,2),'s-'); lab{end+1} = '$\rho_{c}$'; end
-    rT2 = rho(1,2)*(T/T(1)).^2;                       % T^2 through the lowest-T point of rho(:,2)
-    [qmax,iq] = max(rho(:,2)./rT2);                   % largest deviation from T^2
-    [~,imax] = max(rho(:,2));                         % T_max: maximum of rho
-    plot(T,rT2,'k--'); lab{end+1} = '$\rho_\mathrm{FL}\propto T^2$';
-    plot(T(iq)*[1 1],[rT2(iq) rho(iq,2)],'k:','LineWidth',1.5);          % max_T rho/rho_FL
-    lab{end+1} = '$\max_T\,\rho/\rho_\mathrm{FL}$';
-    plot(T(imax)*[1 1],[rT2(imax) rho(imax,2)],'k-.','LineWidth',1.5);    % rho/rho_FL at T_max
-    lab{end+1} = '$\rho(T_\mathrm{max})/\rho_\mathrm{FL}(T_\mathrm{max})$';
-    legend(lab,'Interpreter','latex');
-    xscale('log')
-    yscale('log')
-    %xlim([4e-3, inf])
-    xlabel('$T/t$','Interpreter','latex'); ylabel('$\rho/\rho_\mathrm{MIR}$','Interpreter','latex');
-    par = strjoin(unique(lat),', ');                  % lattice, t', U of the plotted files
-    if any(~isnan(tps)), par = [par, sprintf(', $t''=%s\\,t$', strjoin(compose('%g',unique(tps(~isnan(tps)))),', '))]; end
-    par = [par, sprintf(', $U=%s\\,t$', strjoin(compose('%g',unique(U)),', '))];
-    title({['DC resistivity: ',par], ...
-           sprintf('$\\log(\\max_T\\,\\rho/\\rho_\\mathrm{FL}) = %.3g$ at $T=%g\\,t$',log10(qmax),T(iq)), ...
-           sprintf('$\\log(\\rho(T_\\mathrm{max})/\\rho_\\mathrm{FL}(T_\\mathrm{max})) = %.3g$ at $T_\\mathrm{max}=%g\\,t$',log10(rho(imax,2)/rT2(imax)),T(imax))}, ...
-          'Interpreter','latex');
-    if any(strcmp(varargin,'save')), save_plots(fig,{'resistivity'},lat,tps,T,U); end
-    if noshow, close(fig); end
+[T,i] = sort(T); rho = rho(i,:); U = U(i); tp = tps(i); lattice = lat(i); results_path = results_path(i);
+if nargin < 2 || isempty(file)
+    file = fullfile(fileparts(fileparts(mfilename('fullpath'))),'data','resistivity', ...
+                    [results_tag(lattice,tp,T,U),'.mat']);
 end
+if ~isfolder(fileparts(file)), mkdir(fileparts(file)); end
+save(file,'rho','T','U','tp','lattice','results_path');
+disptime(['Saved ',file]);
 end

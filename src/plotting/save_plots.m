@@ -14,20 +14,13 @@ function save_plots(figs,names,lattice,tp,T,U)
 % tp : [numeric] t'/t per file (NaN for Bethe)
 % T, U : [numeric] T/t, U/t per file
 
-tag = strjoin(unique(lattice),'-');
-if any(~isnan(tp)), tag = [tag,'_tp',rng(tp(~isnan(tp)))]; end
-tag = [tag,'_U',rng(U),'_T',rng(T)];
+tag = results_tag(lattice,tp,T,U);
 
-pdir = fullfile(fileparts(fileparts(mfilename('fullpath'))),'plots'); % repo root
+pdir = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))),'plots'); % repo root (this file: src/plotting/)
 if ~isfolder(pdir), mkdir(pdir); end
 ws = warning('off','MATLAB:print:ContentTypeImageSuggested'); % keep line plots vector
 c = onCleanup(@() warning(ws));
 for i = 1:numel(figs)
     exportgraphics(figs(i), fullfile(pdir,[tag,'_',names{i},'.pdf']), 'ContentType','vector');
 end
-end
-
-function s = rng(x)
-s = sprintf('%g',min(x));
-if max(x) > min(x), s = sprintf('%s-%g',s,max(x)); end
 end

@@ -138,20 +138,27 @@ plot_bad_metal_dmft({T001, T008, T020, T050, T100, T180, T240, T320, T480})
 
 T001 = 'data/bad_metal_dmft_2026-12-17_13-11-33/result_Triangular_tp0.83_T0.001_U10.4_Lambda1.7_nz6_Nkeep5000.mat';
 T008 = 'data/bad_metal_dmft_2026-12-18_12-55-53/result_Triangular_tp0.83_T0.008_U10.4_Lambda1.7_nz6_Nkeep5000.mat';
+T016 = 'data/bad_metal_dmft_2026-12-21_15-48-54/result_Triangular_tp0.83_T0.016_U10.4_Lambda1.7_nz6_Nkeep5000.mat';
 T032 = 'data/bad_metal_dmft_2026-12-18_13-58-24/result_Triangular_tp0.83_T0.032_U10.4_Lambda1.7_nz6_Nkeep5000.mat';
+T048 = 'data/bad_metal_dmft_2026-12-22_08-46-27/result_Triangular_tp0.83_T0.048_U10.4_Lambda1.7_nz6_Nkeep5000.mat';
 T064 = 'data/bad_metal_dmft_2026-12-19_10-59-29/result_Triangular_tp0.83_T0.064_U10.4_Lambda1.7_nz6_Nkeep5000.mat';
 T080 = 'data/bad_metal_dmft_2026-12-19_19-22-19/result_Triangular_tp0.83_T0.08_U10.4_Lambda1.7_nz6_Nkeep5000.mat';
 T100 = 'data/bad_metal_dmft_2026-12-20_14-48-53/result_Triangular_tp0.83_T0.1_U10.4_Lambda1.7_nz6_Nkeep5000.mat';
 T120 = 'data/bad_metal_dmft_2026-12-20_14-50-45/result_Triangular_tp0.83_T0.12_U10.4_Lambda1.7_nz6_Nkeep5000.mat';
-T140 = 'data/bad_metal_dmft_2026-12-17_11-54-46/result_Triangular_tp0.83_T0.14_U10.4_Lambda2_nz4_Nkeep2000.mat';
-T160 = 'data/bad_metal_dmft_2026-12-17_11-54-46/result_Triangular_tp0.83_T0.16_U10.4_Lambda2_nz4_Nkeep2000.mat';
-T180 = 'data/bad_metal_dmft_2026-12-15_11-07-09/result_Triangular_tp0.83_T0.18_U10.4_Lambda2_nz4_Nkeep2000.mat';
-T200 = 'data/bad_metal_dmft_2026-12-16_13-03-03/result_Triangular_tp0.83_T0.2_U10.4_Lambda2_nz4_Nkeep2000.mat';
-T240 = 'data/bad_metal_dmft_2026-12-15_11-07-18/result_Triangular_tp0.83_T0.24_U10.4_Lambda2_nz4_Nkeep2000.mat';
-T320 = 'data/bad_metal_dmft_2026-12-16_13-03-03/result_Triangular_tp0.83_T0.32_U10.4_Lambda2_nz4_Nkeep2000.mat';
-T480 = 'data/bad_metal_dmft_2026-12-15_14-15-55/result_Triangular_tp0.83_T0.48_U10.4_Lambda2_nz4_Nkeep2000.mat';
-T800 = 'data/bad_metal_dmft_2026-12-16_16-15-29/result_Triangular_tp0.83_T0.8_U10.4_Lambda2_nz4_Nkeep2000.mat';
+T140 = 'data/bad_metal_dmft_2026-12-21_08-22-03/result_Triangular_tp0.83_T0.14_U10.4_Lambda1.7_nz6_Nkeep5000.mat';
+T160 = 'data/bad_metal_dmft_2026-12-21_09-35-19/result_Triangular_tp0.83_T0.16_U10.4_Lambda1.7_nz6_Nkeep5000.mat';
+T180 = 'data/bad_metal_dmft_2026-12-22_08-47-54/result_Triangular_tp0.83_T0.18_U10.4_Lambda1.7_nz6_Nkeep5000.mat';
+T200 = 'data/bad_metal_dmft_2026-12-22_08-48-28/result_Triangular_tp0.83_T0.2_U10.4_Lambda1.7_nz6_Nkeep5000.mat';
+T240 = 'data/bad_metal_dmft_2026-12-22_08-51-30/result_Triangular_tp0.83_T0.24_U10.4_Lambda1.7_nz6_Nkeep5000.mat';
+T320 = 'data/bad_metal_dmft_2026-12-22_12-43-30/result_Triangular_tp0.83_T0.32_U10.4_Lambda1.7_nz6_Nkeep5000.mat';
+T480 = 'data/bad_metal_dmft_2026-12-22_12-44-01/result_Triangular_tp0.83_T0.48_U10.4_Lambda1.7_nz6_Nkeep5000.mat';
+T800 = 'data/bad_metal_dmft_2026-12-22_12-44-41/result_Triangular_tp0.83_T0.8_U10.4_Lambda1.7_nz6_Nkeep5000.mat';
 
-plot_bad_metal_dmft({T001, T008, T032, T064, T080, T100, T120, T140, T160, T180, T200, T240, T320, T480, T800})
+plot_bad_metal_dmft({T001, T008, T016, T032, T048, T064, T080, T100, T120, T140, T160, T180, T200, T240, T320, T480, T800})
+
+[resis_file,~,~] = resistivity({T001, T008, T016, T032, T048, T064, T080, T100, T120, T140, T160, T180, T200, T240, T320, T480, T800});
+plot_resistivity(resis_file, 'patches', [0.048, 0.24], 'show_params', 'show_legend')
+
+plot_spec_funcs({{T008, T032, T048}, {T064, T100, T140, T200}, {T240, T320, T800}}, resis_file, 'patches', [0.048, 0.24], 'save')
 
 
