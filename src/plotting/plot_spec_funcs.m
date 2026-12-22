@@ -66,7 +66,7 @@ for i = 1:num_figs
     end
     xlim([-12 12]); axs(i) = gca;
     xlabel('$\omega/t$',ltx{:});
-    if i == 1, ylabel('$A_T(\omega)/\rho_0(\mu_0)$',ltx{:}); else, yticklabels({}); end % shared y axis
+    if i == 1, ylabel('$A_T(\omega)/D(\mu_0)$',ltx{:}); else, yticklabels({}); end % shared y axis
     title(labels{i},ltx{:}); lgd = legend(lab,ltx{:}); legend('boxoff'); title(lgd,'$T/t$',ltx{:});
     lgd.ItemTokenSize = [6 18]; % shorter line samples: narrower legend (default [30 18])
     lgd.Position(1:2) = legend_pos{i};
