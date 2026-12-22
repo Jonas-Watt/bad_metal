@@ -1,7 +1,7 @@
 # Fdb version 4
-["pdflatex"] 1797947950.93937 "/Users/jonas/Dev/bad_metal/latex/test.tex" "test.pdf" "test" 1797947951.20262 0
-  "../plots/Triangular_tp0.83_U10.4_T0.008-0.8_spec_funcs.pdf" 1797947950.56425 265435 b1475502040f8e8a9dfe7b0bccf50bae ""
-  "/Users/jonas/Dev/bad_metal/latex/test.tex" 1797947187.88795 315 8ac2b3c5f2395f283ce23216c2dfb0de ""
+["pdflatex"] 1797949483.22087 "/Users/jonas/Dev/bad_metal/latex/test.tex" "test.pdf" "test" 1797949483.46463 0
+  "../plots/Triangular_tp0.83_U10.4_T0.008-0.8_spec_funcs.pdf" 1797949482.87463 265546 d825485b1d9400816cf1cbd39f30b083 ""
+  "/Users/jonas/Dev/bad_metal/latex/test.tex" 1797949477.68414 315 8ac2b3c5f2395f283ce23216c2dfb0de ""
   "/usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb" 1248133631 36299 5f9df58c2139e7edcf37c8fca4bd384d ""
   "/usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb" 1248133631 35752 024fb6c41858982481f6968b5fc26508 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb" 1248133631 32716 08e384dc442464e7285e891af9f45947 ""
@@ -21,8 +21,8 @@
   "/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1773137423 5541377 04880c840ca220163a28f1a3af0ee662 ""
   "/usr/local/texlive/2026/texmf-var/web2c/pdftex/pdflatex.fmt" 1773137393 3636763 0c0c06a92b9900e60aef24baa28e8e17 ""
   "/usr/local/texlive/2026/texmf.cnf" 1772409725 577 648cd9f92f9c0eac486f4c71c85cfbbe ""
-  "test.aux" 1797947951.18637 216 fd1ed2afb7fd86ff4280046ba6effe88 "pdflatex"
-  "test.tex" 1797947187.88795 315 8ac2b3c5f2395f283ce23216c2dfb0de ""
+  "test.aux" 1797949483.44813 216 fd1ed2afb7fd86ff4280046ba6effe88 "pdflatex"
+  "test.tex" 1797949477.68414 315 8ac2b3c5f2395f283ce23216c2dfb0de ""
   (generated)
   "test.aux"
   "test.log"
